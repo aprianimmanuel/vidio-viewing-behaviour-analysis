@@ -32,8 +32,6 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-# E501: black owns code wrapping; long SQL/prose string literals are left as is
-ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 # matplotlib.use("Agg") must run before the pyplot import
@@ -41,6 +39,15 @@ ignore = ["E501"]
 # imports placed next to first use in these one-off scripts
 "src/q4_share_chart.py" = ["E402"]
 "src/top1pct_triage.py" = ["E402"]
+# E501: long prose string literals (deck/xlsx/markdown text that scripts assert on) are not wrapped; SQL is
+"src/opportunity_sizing.py" = ["E501"]
+"src/weekday_weekend_decomp.py" = ["E501"]
+"src/update_deck.py" = ["E501"]
+"src/update_deck_audit.py" = ["E501"]
+"src/update_deck_blueprint.py" = ["E501"]
+"src/update_deck_opportunity.py" = ["E501"]
+"src/update_deck_roadmap.py" = ["E501"]
+"src/update_deck_top1.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

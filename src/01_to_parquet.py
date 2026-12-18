@@ -28,13 +28,20 @@ con.execute(
     "SET threads=4; SET memory_limit='5GB'; SET preserve_insertion_order=false; SET temp_directory=?",
     [str(ROOT / "data" / "duck_tmp")],
 )
-cols = "hash_content_id,hash_play_id,hash_visit_id,hash_watcher_id,hash_film_id,hash_event_id,is_login,playback_location,platform,play_time,end_time,referrer,average_bitrate,bitrate_range,total_bytes,buffer_duration,referrer_group,completed,utm_source,utm_medium,utm_campaign,player_name,has_ad,flash_version,os_name,os_version,browser_name,browser_version,app_name,autoplay,is_premium,app_version,city,play_duration,content_type,stream_type,title,category_name,film_title,season_name,genre_name".split(
-    ","
-)
-# explicit schema: sniffing fails on this file (~0.01% rows have stray \" / extra fields); such rows are dropped and kept in reject_errors
+cols = (
+    "hash_content_id,hash_play_id,hash_visit_id,hash_watcher_id,hash_film_id,hash_event_id,is_login,"
+    "playback_location,platform,play_time,end_time,referrer,average_bitrate,bitrate_range,total_bytes,"
+    "buffer_duration,referrer_group,completed,utm_source,utm_medium,utm_campaign,player_name,has_ad,"
+    "flash_version,os_name,os_version,browser_name,browser_version,app_name,autoplay,is_premium,"
+    "app_version,city,play_duration,content_type,stream_type,title,category_name,film_title,season_name,"
+    "genre_name"
+).split(",")
+# explicit schema: sniffing fails on this file (~0.01% rows have stray \" / extra fields); such rows are dropped and
+# kept in reject_errors
 rd = (
     f"read_csv('{SRC}', header=true, skip=0, columns={{{', '.join(f"'{c}': 'VARCHAR'" for c in cols)}}}, "
-    "delim=',', quote='\"', escape='\"', nullstr='', strict_mode=false, ignore_errors=true, store_rejects=true, rejects_limit=0)"
+    "delim=',', quote='\"', escape='\"', nullstr='', strict_mode=false, ignore_errors=true, "
+    "store_rejects=true, rejects_limit=0)"
 )
 
 

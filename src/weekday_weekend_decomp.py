@@ -30,7 +30,8 @@ wide["d_hours"] = wide.hours_day_weekend - wide.hours_day_weekday
 wide["d_min"] = wide.min_per_play_weekend - wide.min_per_play_weekday
 wide["d_median_sec"] = wide.median_sec_weekend - wide.median_sec_weekday
 wide["d_zero_pp"] = (wide.zero_rate_weekend - wide.zero_rate_weekday) * 100
-# hours delta = volume effect (plays change at weekday minutes/play) + rate effect (minutes/play change at weekend plays)
+# hours delta = volume effect (plays change at weekday minutes/play)
+# + rate effect (minutes/play change at weekend plays)
 wide["hours_volume_effect"] = wide.d_plays * wide.min_per_play_weekday / 60
 wide["hours_rate_effect"] = wide.plays_day_weekend * wide.d_min / 60
 

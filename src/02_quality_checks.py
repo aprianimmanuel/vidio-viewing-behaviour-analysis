@@ -36,31 +36,40 @@ section(
 )
 section(
     "end_time < play_time",
-    "SELECT count(*) AS rows, round(100.0*count(*)/(SELECT count(*) FROM p),4) AS pct FROM p WHERE end_time < play_time",
+    "SELECT count(*) AS rows, round(100.0*count(*)/(SELECT count(*) FROM p),4) AS pct FROM p "
+    "WHERE end_time < play_time",
 )
 section(
     "play_duration vs (end_time - play_time) seconds",
     """SELECT count(*) AS rows_compared,
   round(100.0*avg((abs(d)<=2)::int),2) AS pct_within_2s, round(100.0*avg((d>2)::int),2) AS pct_duration_longer,
-  round(100.0*avg((d<-2)::int),2) AS pct_duration_shorter, round(median(d),2) AS median_diff, quantile_cont(d,0.01) AS p01_diff, quantile_cont(d,0.99) AS p99_diff
-  FROM (SELECT play_duration - epoch(end_time - play_time) AS d FROM p WHERE play_duration IS NOT NULL AND end_time IS NOT NULL AND play_time IS NOT NULL)""",
+  round(100.0*avg((d<-2)::int),2) AS pct_duration_shorter, round(median(d),2) AS median_diff, quantile_cont(d,0.01)
+  AS p01_diff, quantile_cont(d,0.99) AS p99_diff
+  FROM (SELECT play_duration - epoch(end_time - play_time) AS d FROM p WHERE play_duration IS NOT NULL
+  AND end_time IS NOT NULL AND play_time IS NOT NULL)""",
 )
 section(
     "Date range",
-    "SELECT min(play_time) AS min_play, max(play_time) AS max_play, min(end_time) AS min_end, max(end_time) AS max_end, count(DISTINCT play_date) AS days FROM p",
+    "SELECT min(play_time) AS min_play, max(play_time) AS max_play, min(end_time) AS min_end, max(end_time) "
+    "AS max_end, count(DISTINCT play_date) AS days FROM p",
 )
 section("Rows per play_date", "SELECT play_date, count(*) AS rows FROM p GROUP BY 1 ORDER BY 1")
 section(
     "play_duration outliers (seconds)",
-    """SELECT min(play_duration) AS min, quantile_cont(play_duration,0.5) AS p50, quantile_cont(play_duration,0.99) AS p99,
-  quantile_cont(play_duration,0.999) AS p999, max(play_duration) AS max, count(*) FILTER (play_duration<0) AS negative, count(*) FILTER (play_duration=0) AS zero,
+    """SELECT min(play_duration) AS min, quantile_cont(play_duration,0.5) AS p50, quantile_cont(play_duration,0.99)
+  AS p99,
+  quantile_cont(play_duration,0.999) AS p999, max(play_duration) AS max, count(*) FILTER (play_duration<0) AS negative,
+  count(*) FILTER (play_duration=0) AS zero,
   count(*) FILTER (play_duration>86400) AS over_24h, count(*) FILTER (play_duration>6*3600) AS over_6h,
-  count(*) FILTER (play_duration > (SELECT quantile_cont(play_duration,0.75)+3*(quantile_cont(play_duration,0.75)-quantile_cont(play_duration,0.25)) FROM p)) AS beyond_q3_plus_3iqr FROM p""",
+  count(*) FILTER (play_duration > (SELECT
+  quantile_cont(play_duration,0.75)+3*(quantile_cont(play_duration,0.75)-quantile_cont(play_duration,0.25)) FROM p))
+  AS beyond_q3_plus_3iqr FROM p""",
 )
 for c in ("platform", "content_type", "playback_location"):
     section(
         f"Distinct values: {c}",
-        f"""SELECT {c} AS value, count(*) AS rows, round(100.0*count(*)/{total},3) AS pct FROM p GROUP BY 1 ORDER BY 2 DESC""",
+        f"""SELECT {c} AS value, count(*) AS rows, round(100.0*count(*)/{total},3) AS pct FROM p GROUP BY 1
+  ORDER BY 2 DESC""",
     )
 
 (ROOT / "reports").mkdir(exist_ok=True)

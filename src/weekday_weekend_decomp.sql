@@ -28,7 +28,8 @@ WITH long AS (
     UNION ALL SELECT 'platform', platform, * FROM clean
     UNION ALL SELECT 'content_type', content_type, * FROM clean
     UNION ALL SELECT 'referrer_group', CASE
-        WHEN referrer_group IN ('kapanlagi','merdeka','liputan6','dream','bola','bolanet','otosia','fimela','brilio','klikdokter','billboard') THEN 'news sites'
+        WHEN referrer_group IN ('kapanlagi','merdeka','liputan6','dream','bola','bolanet','otosia',
+            'fimela','brilio','klikdokter','billboard') THEN 'news sites'
         WHEN referrer_group = 'internal' THEN 'internal'
         ELSE 'others' END, * FROM clean
     UNION ALL SELECT 'news_embed_x_content', CASE WHEN news_embed THEN 'news embed' ELSE 'other' END

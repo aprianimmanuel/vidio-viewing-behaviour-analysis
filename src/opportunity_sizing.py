@@ -30,33 +30,32 @@ def one(sql):
 
 tot_hrs = one(f"select sum(dur)/3600 from clean where {W}")[0]
 app_hrs_all = one(f"select sum(dur)/3600 from clean where {W} and platform='app-android'")[0]
-wm = one(
-    f"""with w as (select wid, sum(dur)/3600 h, count(distinct dt) d from clean where {W} and platform='web-mobile' and not embed and dur>0 group by 1)
- select count(*), sum(h), count(*) filter (d>=2), sum(h) filter (d>=2) from w"""
-)
-app = one(
-    f"""with w as (select wid, sum(dur)/3600 h, wid in (select wid from excl_c) x from clean where {W} and platform='app-android' and dur>0 group by 1)
- select count(*), sum(h), count(*) filter (not x), sum(h) filter (not x) from w"""
-)
+wm = one(f"""with w as (select wid, sum(dur)/3600 h, count(distinct dt) d from clean where {W} and platform='web-mobile'
+  and not embed and dur>0 group by 1)
+ select count(*), sum(h), count(*) filter (d>=2), sum(h) filter (d>=2) from w""")
+app = one(f"""with w as (select wid, sum(dur)/3600 h, wid in (select wid from excl_c) x from clean where {W}
+  and platform='app-android' and dur>0 group by 1)
+ select count(*), sum(h), count(*) filter (not x), sum(h) filter (not x) from w""")
 tv = {}
 for p in ("tv-android", "tv-tizen"):
     (allw,) = one(f"select count(distinct wid) from clean where {W} and platform='{p}'")
     all16 = one(f"select count(distinct wid), sum(dur)/3600 from clean where platform='{p}'")
     # heavy tail = global top-1% watchers (all platforms, table `top`), per the Q4 triage
     n, h, nx, hx = one(
-        f"""with w as (select wid, sum(dur)/3600 h, wid not in (select wid from top) x from clean where {W} and platform='{p}' and dur>0 group by 1)
+        f"""with w as (select wid, sum(dur)/3600 h, wid not in (select wid from top) x from clean where {W}
+  and platform='{p}' and dur>0 group by 1)
      select count(*), sum(h), count(*) filter (x), sum(h) filter (x) from w"""
     )
     tv[p] = {"allw": allw, "n": n, "h": h, "nx": nx, "hx": hx, "w16": all16[0], "hpw16": all16[1] / all16[0]}
 webos = one(f"select count(*), avg((dur=0)::int) from clean where {W} and platform='tv-webos'")
 q = duckdb.connect("cache/q1_clean.duckdb", read_only=True)
-bk = q.execute(
-    f"""select count(*), sum(play_duration)/3600,
-  count(*) filter (play_duration=0), count(*) filter (play_duration>0 and play_duration<10), count(*) filter (play_duration>=10 and play_duration<60),
+bk = q.execute(f"""select count(*), sum(play_duration)/3600,
+  count(*) filter (play_duration=0), count(*) filter (play_duration>0 and play_duration<10), count(*)
+  filter (play_duration>=10 and play_duration<60),
   count(*) filter (play_duration>=60 and play_duration<180), count(*) filter (play_duration>=180),
   sum(play_duration) filter (play_duration>=180)/3600, count(*) filter (play_duration is null)
-  from plays_wib where referrer_group in {REFS} and play_duration<=86400 and CAST(wib_ts AS DATE) BETWEEN '{D0}' AND '{D1}'"""
-).fetchone()
+  from plays_wib where referrer_group in {REFS} and play_duration<=86400 and CAST(wib_ts AS DATE) BETWEEN '{D0}'
+  AND '{D1}'""").fetchone()
 assert bk[8] == 0 and sum(bk[2:7]) == bk[0], "duration buckets must partition plays"
 
 # ---------- 2. workbook ----------

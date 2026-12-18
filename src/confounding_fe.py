@@ -1,7 +1,9 @@
 """High-dimensional fixed-effects OLS (linear probability for binary outcomes) for login, ads and buffering.
 Run src/confounding_audit.py first (builds cache/confounding.duckdb). Writes reports/confounding/fe_results.csv.
-Own numpy implementation: FWL with alternating-projection demeaning, watcher-clustered SEs. No regression library installed.
-shortcut: SEs have no small-cluster dof correction (10M clusters, harmless); upgrade to pyfixest if more estimators are needed.
+Own numpy implementation: FWL with alternating-projection demeaning, watcher-clustered SEs.
+No regression library installed.
+shortcut: SEs have no small-cluster dof correction (10M clusters, harmless);
+upgrade to pyfixest if more estimators are needed.
 """
 
 import os
@@ -76,7 +78,8 @@ def fit(df, ys, xs, fes, cluster, w=None):
 
 
 def run(question, spec, d, ys, xnames, models, out, treat_col=None):
-    """models: list of (label, fe_keys, extra_x, mask, weighted). FE keys name columns of d; mask restricts the sample."""
+    """models: list of (label, fe_keys, extra_x, mask, weighted).
+    FE keys name columns of d; mask restricts the sample."""
     for label, fe_keys, extra, mask, weighted in models:
         if (ONLY and ONLY not in label) or (ONLYQ and not question.startswith(ONLYQ)):
             continue
@@ -95,11 +98,14 @@ def run(question, spec, d, ys, xnames, models, out, treat_col=None):
 
 
 STRAT_SQL = """JOIN (SELECT platform, playback_location, content_type, row_number() OVER () sid
-   FROM (SELECT DISTINCT platform, playback_location, content_type FROM clean)) s USING (platform, playback_location, content_type)"""
-cols = f"""SELECT wid, s.sid strat, hr, (dt - DATE '2020-02-01')::int dayn, is_login::int login, has_ad::int ad, play_duration,
+   FROM (SELECT DISTINCT platform, playback_location, content_type FROM clean))
+   s USING (platform, playback_location, content_type)"""
+cols = f"""SELECT wid, s.sid strat, hr, (dt - DATE '2020-02-01')::int dayn, is_login::int login, has_ad::int ad,
+  play_duration,
   play_duration/60 mins, ln(1+play_duration) logsec, (play_duration=0)::int zero, completed::int comp, buffer_duration,
   (buffer_duration>0)::int buf, (buffer_duration>30)::int buf30,
-  CASE WHEN play_duration<60 THEN 1 WHEN play_duration<300 THEN 2 WHEN play_duration<900 THEN 3 WHEN play_duration<1800 THEN 4 WHEN play_duration<3600 THEN 5 ELSE 6 END bucket,
+  CASE WHEN play_duration<60 THEN 1 WHEN play_duration<300 THEN 2 WHEN play_duration<900 THEN 3 WHEN play_duration<1800
+  THEN 4 WHEN play_duration<3600 THEN 5 ELSE 6 END bucket,
   floor(ln(play_duration+1)*4)::int fine, (content_type='vod')::int isvod, (content_type='livestreaming')::int islive
   FROM clean {STRAT_SQL}"""
 d = {k: v for k, v in con.execute(cols).fetchnumpy().items()}
