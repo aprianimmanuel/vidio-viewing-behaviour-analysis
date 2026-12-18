@@ -1,0 +1,55 @@
+[project]
+name = "online-interview"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "python-pptx>=1.0.2",
+    "tabulate>=0.10.0",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26.12.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.black]
+line-length = 120
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# E501: black owns code wrapping; long SQL/prose string literals are left as is
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# matplotlib.use("Agg") must run before the pyplot import
+"src/chart_style.py" = ["E402"]
+# imports placed next to first use in these one-off scripts
+"src/q4_share_chart.py" = ["E402"]
+"src/top1pct_triage.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+mypy_path = "src"
+explicit_package_bases = true
+# duckdb fetchone() is typed Optional; every query here returns exactly one row
+disable_error_code = ["index"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

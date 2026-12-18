@@ -1,0 +1,65 @@
+# Public repo: track source, tests, docs, notebooks and figures only.
+# Everything else (data, caches, built decks, personal and third-party files) stays local.
+
+# --- Data (employer dataset + derived stores; rebuild with src/01_to_parquet.py) ---
+/data/
+/cache/
+*.csv
+*.csv.gz
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.db
+*.log
+
+# --- Employer brief (not ours to publish) ---
+/tasks.md
+
+# --- Personal files ---
+/pasfoto/
+
+# --- Third-party brand assets used in the deck ---
+/logo-*.png
+/RCTI_logo_*.svg
+
+# --- Built deliverables (regenerate from src/); figures/ is the one tracked output ---
+*.pptx
+*.potx
+*.pdf
+*.xlsx
+reports/**/*.csv
+reports/**/*.txt
+
+# --- Python environment and tool caches ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# --- Editor, OS, Claude Code local state ---
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+
+# --- Keep: figures are small deliverables ---
+!/figures/
+!/figures/*.png
